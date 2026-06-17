@@ -1,0 +1,64 @@
+plugins {
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.5'
+    id 'java'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    configureEach {
+        // Excludem logging-ul implicit (Logback) care cauzează conflictul de pachete
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+    }
+}
+
+dependencies {
+    implementation project(':ChatModel')
+    implementation project(':ChatPersistence')
+
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-annotations', version: '2.13.1'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation('org.springframework.boot:spring-boot-starter-test')
+    testImplementation('com.jayway.jsonpath:json-path')
+
+    // Spring Boot Starter Web (fără logging-ul implicit deja exclus mai sus)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Suport pentru Log4j2 în Spring Boot - acesta aduce bridge-ul corect automat
+    implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+
+    // REST & Persistence
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // JSON Serialization
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+    // Ensure SQLite JDBC driver is available at runtime for Spring Boot datasource
+    runtimeOnly 'org.xerial:sqlite-jdbc:3.49.1.0'
+
+    // Provide the community Hibernate dialects (SQLite dialect class)
+    implementation 'org.hibernate.orm:hibernate-community-dialects:6.4.4.Final'
+
+    implementation 'org.apache.logging.log4j:log4j-slf4j2-impl:2.20.0'
+
+    // Testare
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+
+    //WebSocket
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+}
+
+test {
+    useJUnitPlatform()
+}
+

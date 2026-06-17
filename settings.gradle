@@ -1,0 +1,9 @@
+rootProject.name = 'Model1'
+
+include 'ChatModel'
+include 'ChatServices'
+include 'ChatPersistence'
+include 'ChatNetworking'
+include 'ChatServer'
+include 'ChatClientFX'
+include 'RestServices'
