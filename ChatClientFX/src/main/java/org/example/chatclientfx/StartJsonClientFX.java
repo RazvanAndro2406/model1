@@ -59,16 +59,14 @@ public class StartJsonClientFX extends Application {
         logger.info("Using server IP " + serverIP);
         logger.info("Using server port " + serverPort);
 
-        INetworkProtocol sharedNetwork = new ChatServicesJsonProxy(serverIP, serverPort);
-
-        IServicesFacade facade = new SevicesFacadeJsonProxy(sharedNetwork);
+        IChatServices server = new ChatServicesJsonProxy(serverIP, serverPort);
 
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/org/example/chatclientfx/resources/login-view.fxml"));
         Parent root = loader.load();
 
         LoginController ctrl = loader.getController();
-        ctrl.setServicesFacade(facade);
+        ctrl.setServer(server);
 
         primaryStage.setTitle("MPP chat - Login");
         primaryStage.setScene(new Scene(root, 420, 260));

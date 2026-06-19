@@ -11,22 +11,24 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.example.model.User;
-import org.example.services.*;
+import org.example.services.ChatException;
+import org.example.services.IChatServices;
 
 import java.io.IOException;
 
 public class LoginController {
     private static final Logger logger = LogManager.getLogger(LoginController.class);
 
-    private IServicesFacade servicesFacade;
+    // Folosim direct interfața de rețea, fără Facade!
+    private IChatServices server;
 
     @FXML
     private TextField textFieldUsername;
     @FXML
     private PasswordField passwordField;
 
-    public void setServicesFacade(IServicesFacade servicesFacade) {
-        this.servicesFacade = servicesFacade;
+    public void setServer(IChatServices server) {
+        this.server = server;
     }
 
     @FXML
@@ -49,29 +51,34 @@ public class LoginController {
             AnchorPane mainLayout = loader.load();
 
             MainController mainController = loader.getController();
-            mainController.setAllServices(
-                    servicesFacade,
-                    user
-            );
+            // Apelăm metoda creată de noi în MainController
+            mainController.setServerAndUser(server, user);
 
-            servicesFacade.login(user, mainController);
+            // Facem login pe server
+            server.login(user, mainController);
 
             Stage mainStage = new Stage();
-            mainStage.setTitle("Meniu principal - " + user.getId());
-            mainStage.setScene(new Scene(mainLayout, 600, 500));
-            mainStage.setOnCloseRequest(windowEvent -> mainController.logoutAndClose());
+            mainStage.setTitle("Joc Capcane - Alias: " + user.getId());
+            mainStage.setScene(new Scene(mainLayout, 850, 600)); // Dimensiunile din main-view.fxml
+
+            // Dacă utilizatorul închide fereastra din "X", dăm logout automat
+            mainStage.setOnCloseRequest(windowEvent -> {
+                try {
+                    server.logout(user, mainController);
+                } catch (ChatException e) {
+                    logger.error(e);
+                }
+                System.exit(0);
+            });
+
             mainStage.show();
 
             Stage loginStage = (Stage) textFieldUsername.getScene().getWindow();
             loginStage.hide();
+
         } catch (ChatException e) {
             logger.warn("Login failed for user {}", username);
-            String details = e.getMessage() == null ? "Eroare necunoscuta" : e.getMessage();
-            if (details.toLowerCase().contains("nu ma pot conecta") || details.toLowerCase().contains("connect")) {
-                Util.showWarning("Server indisponibil", details);
-            } else {
-                Util.showWarning("Authentication failure", details);
-            }
+            Util.showWarning("Login Failed", e.getMessage());
         } catch (IOException e) {
             logger.error("Cannot open main chat window", e);
             Util.showWarning("UI error", "Nu pot incarca ecranul principal.");
@@ -80,8 +87,6 @@ public class LoginController {
 
     @FXML
     private void handleCancel() {
-        Stage loginStage = (Stage) textFieldUsername.getScene().getWindow();
-        logger.info("Closed with success!");
-        loginStage.close();
+        System.exit(0);
     }
 }

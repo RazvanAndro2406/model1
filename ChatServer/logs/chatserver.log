@@ -3105,3 +3105,65 @@ Caused by: org.sqlite.SQLiteException: [SQLITE_ERROR] SQL error or missing datab
 2026-05-07 22:36:20 [main] INFO  org.example.repository.TicketSaleRepository - Initializing TicketSaleRepository
 2026-05-07 22:36:20 [main] INFO  org.example.utils.ChatJsonConcurrentServer - Chat-ChatJsonConcurrentServer
 2026-05-07 22:36:20 [main] INFO  org.example.utils.AbstractServer - Waiting for clients ...
+2026-06-19 11:15:01 [main] INFO  org.example.StartJsonServer - Server properties set. {chat.server.port=55556, db.password=, db.username=, db.url=jdbc:sqlite:C:/Facultate/Anul_2/Semestru_2/MPP/Model1/identifier.sqlite} 
+2026-06-19 11:15:01 [main] INFO  org.example.repository.UserRepository - Initializing UserRepository
+2026-06-19 11:15:02 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-06-19 11:15:02 [main] INFO  org.hibernate.cfg.Environment - HHH000205: Loaded properties from resource hibernate.properties: {jakarta.persistence.jdbc.url=jdbc:sqlite:C:/Facultate/Anul_2/Semestru_2/MPP/Model1/identifier.sqlite, hibernate.format_sql=true, jakarta.persistence.jdbc.driver=org.sqlite.JDBC, hibernate.dialect=org.hibernate.community.dialect.SQLiteDialect, hibernate.show_sql=true}
+2026-06-19 11:15:02 [main] INFO  org.hibernate.cache.internal.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-06-19 11:15:02 [main] WARN  org.hibernate.orm.connections.pooling - HHH10001002: Using built-in connection pool (not intended for production use)
+2026-06-19 11:15:02 [main] INFO  org.hibernate.orm.connections.pooling - HHH10001005: Loaded JDBC driver class: org.sqlite.JDBC
+2026-06-19 11:15:02 [main] INFO  org.hibernate.orm.connections.pooling - HHH10001012: Connecting with JDBC URL [jdbc:sqlite:C:/Facultate/Anul_2/Semestru_2/MPP/Model1/identifier.sqlite]
+2026-06-19 11:15:02 [main] INFO  org.hibernate.orm.connections.pooling - HHH10001001: Connection properties: {}
+2026-06-19 11:15:02 [main] INFO  org.hibernate.orm.connections.pooling - HHH10001003: Autocommit mode: false
+2026-06-19 11:15:02 [main] INFO  org.hibernate.orm.connections.pooling - HHH10001115: Connection pool size: 20 (min=1)
+2026-06-19 11:15:03 [main] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
+2026-06-19 11:15:04 [main] INFO  org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-06-19 11:15:04 [main] INFO  org.example.repository.GameConfigurationRepository - Initializing GameConfigurationRepository
+2026-06-19 11:15:04 [main] INFO  org.example.repository.GameConfigurationCellRepository - Initializing GameConfigurationCellRepository
+2026-06-19 11:15:04 [main] INFO  org.example.repository.GameSessionRepository - Initializing GameSessionRepository
+2026-06-19 11:15:04 [main] INFO  org.example.repository.GameMoveRepository - Initializing GameMoveRepository
+2026-06-19 11:15:04 [main] INFO  org.example.StartJsonServer - Pornim Hibernate pentru generarea tabelelor...
+2026-06-19 11:15:04 [main] INFO  org.example.StartJsonServer - Hibernate a pornit și tabelele sunt gata!
+2026-06-19 11:15:04 [main] INFO  org.example.service.GameServiceImpl - GameServiceImpl (IChatServices) a fost initializat.
+2026-06-19 11:15:04 [main] INFO  org.example.utils.ChatJsonConcurrentServer - ChatJsonConcurrentServer pornit pe portul 55556
+2026-06-19 11:15:04 [main] INFO  org.example.utils.AbstractServer - Waiting for clients ...
+2026-06-19 11:15:33 [main] INFO  org.example.utils.AbstractServer - Client connected ...
+2026-06-19 11:15:33 [main] INFO  org.example.utils.AbstractServer - Waiting for clients ...
+2026-06-19 11:15:34 [main] INFO  org.example.utils.AbstractServer - Client connected ...
+2026-06-19 11:15:34 [main] INFO  org.example.utils.AbstractServer - Waiting for clients ...
+2026-06-19 11:15:34 [Thread-2] INFO  org.example.service.GameServiceImpl - User logat: test
+2026-06-19 11:16:24 [Thread-2] ERROR org.example.service.GameServiceImpl - Eroare la start game: java.lang.IllegalStateException: org.hibernate.resource.jdbc.internal.LogicalConnectionManagedImpl@40ed0aba is closed
+	at org.hibernate.resource.jdbc.internal.AbstractLogicalConnectionImplementor.errorIfClosed(AbstractLogicalConnectionImplementor.java:37) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.jdbc.internal.LogicalConnectionManagedImpl.getPhysicalConnection(LogicalConnectionManagedImpl.java:142) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.jdbc.internal.LogicalConnectionManagedImpl.getConnectionForTransactionManagement(LogicalConnectionManagedImpl.java:273) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.jdbc.internal.AbstractLogicalConnectionImplementor.rollback(AbstractLogicalConnectionImplementor.java:121) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.rollback(JdbcResourceLocalTransactionCoordinatorImpl.java:290) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.engine.transaction.internal.TransactionImpl.rollback(TransactionImpl.java:142) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.example.repository.GameConfigurationRepository.save(GameConfigurationRepository.java:60) ~[ChatPersistence-1.0-SNAPSHOT.jar:?]
+	at org.example.repository.GameConfigurationRepository.save(GameConfigurationRepository.java:16) ~[ChatPersistence-1.0-SNAPSHOT.jar:?]
+	at org.example.service.GameServiceImpl.generateNewBoard(GameServiceImpl.java:180) ~[main/:?]
+	at org.example.service.GameServiceImpl.startGame(GameServiceImpl.java:66) ~[main/:?]
+	at org.example.jsonprotocol.ChatClientJsonWorker.handleRequest(ChatClientJsonWorker.java:80) ~[ChatNetworking-1.0-SNAPSHOT.jar:?]
+	at org.example.jsonprotocol.ChatClientJsonWorker.run(ChatClientJsonWorker.java:48) ~[ChatNetworking-1.0-SNAPSHOT.jar:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+
+2026-06-19 11:17:30 [main] INFO  org.example.utils.AbstractServer - Client connected ...
+2026-06-19 11:17:30 [main] INFO  org.example.utils.AbstractServer - Waiting for clients ...
+2026-06-19 11:17:30 [main] INFO  org.example.utils.AbstractServer - Client connected ...
+2026-06-19 11:17:30 [main] INFO  org.example.utils.AbstractServer - Waiting for clients ...
+2026-06-19 11:17:30 [Thread-4] INFO  org.example.service.GameServiceImpl - User logat: test
+2026-06-19 11:17:32 [Thread-4] ERROR org.example.service.GameServiceImpl - Eroare la start game: java.lang.IllegalStateException: org.hibernate.resource.jdbc.internal.LogicalConnectionManagedImpl@425303a is closed
+	at org.hibernate.resource.jdbc.internal.AbstractLogicalConnectionImplementor.errorIfClosed(AbstractLogicalConnectionImplementor.java:37) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.jdbc.internal.LogicalConnectionManagedImpl.getPhysicalConnection(LogicalConnectionManagedImpl.java:142) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.jdbc.internal.LogicalConnectionManagedImpl.getConnectionForTransactionManagement(LogicalConnectionManagedImpl.java:273) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.jdbc.internal.AbstractLogicalConnectionImplementor.rollback(AbstractLogicalConnectionImplementor.java:121) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.rollback(JdbcResourceLocalTransactionCoordinatorImpl.java:290) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.hibernate.engine.transaction.internal.TransactionImpl.rollback(TransactionImpl.java:142) ~[hibernate-core-6.4.4.Final.jar:6.4.4.Final]
+	at org.example.repository.GameConfigurationRepository.save(GameConfigurationRepository.java:60) ~[ChatPersistence-1.0-SNAPSHOT.jar:?]
+	at org.example.repository.GameConfigurationRepository.save(GameConfigurationRepository.java:16) ~[ChatPersistence-1.0-SNAPSHOT.jar:?]
+	at org.example.service.GameServiceImpl.generateNewBoard(GameServiceImpl.java:180) ~[main/:?]
+	at org.example.service.GameServiceImpl.startGame(GameServiceImpl.java:66) ~[main/:?]
+	at org.example.jsonprotocol.ChatClientJsonWorker.handleRequest(ChatClientJsonWorker.java:80) ~[ChatNetworking-1.0-SNAPSHOT.jar:?]
+	at org.example.jsonprotocol.ChatClientJsonWorker.run(ChatClientJsonWorker.java:48) ~[ChatNetworking-1.0-SNAPSHOT.jar:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+

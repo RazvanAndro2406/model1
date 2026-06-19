@@ -3,61 +3,64 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="500.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.chatclientfx.gui.MainController">
+<AnchorPane prefHeight="600.0" prefWidth="850.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.chatclientfx.gui.MainController">
     <children>
-        <VBox alignment="TOP_CENTER" layoutX="100.0" layoutY="50.0" prefHeight="500.0" prefWidth="600.0" spacing="20.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <VBox layoutX="20.0" layoutY="20.0" prefHeight="560.0" prefWidth="810.0" spacing="20.0">
             <children>
-                <Label text="Meniu Principal - Vanzare Bilete">
+                <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="810.0" spacing="20.0">
+                    <children>
+                        <Label fx:id="lblWelcome" text="Bun venit, jucator!" textFill="#2c3e50">
+                            <font>
+                                <Font name="System Bold" size="18.0" />
+                            </font>
+                        </Label>
+                        <Button fx:id="btnStartGame" mnemonicParsing="false" onAction="#handleStartGame" prefHeight="35.0" prefWidth="150.0" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold;" text="START JOC" />
+                        <Button fx:id="btnLogout" mnemonicParsing="false" onAction="#handleLogout" prefHeight="35.0" prefWidth="100.0" style="-fx-background-color: #e74c3c; -fx-text-fill: white;" text="Logout" />
+                    </children>
+                </HBox>
+
+                <Label fx:id="lblStatus" text="Apasă Start pentru a începe!" textFill="#2980b9">
                     <font>
-                        <Font name="System Bold" size="24.0" />
+                        <Font name="System Bold" size="16.0" />
                     </font>
                 </Label>
 
-                <Label fx:id="welcomeLabel" text="Bun venit">
-                    <font>
-                        <Font name="System" size="14.0" />
-                    </font>
-                </Label>
+                <HBox prefHeight="400.0" prefWidth="810.0" spacing="30.0">
+                    <children>
 
-                <Button fx:id="buttonArtisti" mnemonicParsing="false" onAction="#handleArtisti" prefWidth="200.0" text="Gestiune Artisti">
-                    <font>
-                        <Font size="14.0" />
-                    </font>
-                </Button>
+                        <VBox alignment="TOP_CENTER" prefHeight="400.0" prefWidth="400.0" spacing="10.0" style="-fx-background-color: #ecf0f1; -fx-padding: 20;">
+                            <children>
+                                <Label text="Tabla de Joc">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Label>
+                                <GridPane fx:id="gameBoardGrid" alignment="CENTER" hgap="5.0" vgap="5.0">
+                                </GridPane>
+                            </children>
+                        </VBox>
 
-                <Button fx:id="buttonSpectacole" mnemonicParsing="false" onAction="#handleSpectacole" prefWidth="200.0" text="Gestiune Spectacole">
-                    <font>
-                        <Font size="14.0" />
-                    </font>
-                </Button>
+                        <VBox prefHeight="400.0" prefWidth="380.0" spacing="10.0">
+                            <children>
+                                <Label text="Clasament Global (Puncte | Durată)">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Label>
+                                <TextArea fx:id="txtLeaderboard" editable="false" prefHeight="350.0" prefWidth="380.0" style="-fx-font-family: 'Courier New'; -fx-font-size: 14px;" />
+                            </children>
+                        </VBox>
 
-                <Button fx:id="buttonTickete" mnemonicParsing="false" onAction="#handleTickete" prefWidth="200.0" text="Gestiune Tickete">
-                    <font>
-                        <Font size="14.0" />
-                    </font>
-                </Button>
-
-                <Button fx:id="buttonCumparatori" mnemonicParsing="false" onAction="#handleCumparatori" prefWidth="200.0" text="Gestiune Cumparatori">
-                    <font>
-                        <Font size="14.0" />
-                    </font>
-                </Button>
-
-                <Button fx:id="buttonLogout" mnemonicParsing="false" onAction="#handleLogout" prefWidth="200.0" text="Deconectare">
-                    <font>
-                        <Font size="14.0" />
-                    </font>
-                </Button>
-
+                    </children>
+                </HBox>
             </children>
-            <padding>
-                <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
-            </padding>
         </VBox>
     </children>
 </AnchorPane>
-

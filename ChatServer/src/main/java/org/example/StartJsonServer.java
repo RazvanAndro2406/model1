@@ -30,21 +30,6 @@ public class StartJsonServer {
         }
 
         IUserRepository userRepo=new UserRepository(serverProps);
-        IMessageRepository messRepo=new MessageRepository(serverProps);
-
-        ChatServicesImpl chatServerImpl = new ChatServicesImpl(userRepo, messRepo);
-
-//        IArtistRepository artistRepo = new ArtistRepository(serverProps);
-//        ISpectacleRepository spectacleRepo = new SpectacleRepository(serverProps);
-//        IArtistSpectacleRepository artistSpectacleRepo = new ArtistSpectacleRepository(serverProps);
-
-        IArtistRepository artistRepo = new ArtistRepositoryORM();
-        ISpectacleRepository spectacleRepo = new SpectacleRepositoryORM();
-        IArtistSpectacleRepository artistSpectacleRepo = new ArtistSpectacleRepositoryORM();
-
-        ITicketRepository ticketRepo = new TicketRepository(serverProps);
-        IBuyerRepository buyerRepo = new BuyerRepository(serverProps);
-        ITicketSaleRepository ticketSaleRepo = new TicketSaleRepository(serverProps);
 
         // Game repositories (ORM with Hibernate)
         IGameConfigurationRepository gameConfigRepo = new GameConfigurationRepository();
@@ -52,32 +37,16 @@ public class StartJsonServer {
         IGameSessionRepository gameSessionRepo = new GameSessionRepository();
         IGameMoveRepository gameMoveRepo = new GameMoveRepository();
 
-        IArtistService artistService = new ArtistServiceImpl(artistRepo);
-        ISpectacleService spectacleService = new SpectacleServiceImpl(spectacleRepo);
-        ITicketService ticketService = new TicketServiceImpl(ticketRepo);
-        IBuyerService buyerService = new BuyerServiceImpl(buyerRepo);
-        ITicketSaleService ticketSaleService = new TicketSaleServiceImpl(ticketSaleRepo, buyerRepo, spectacleRepo);
-        IArtistSpectacleService artistSpectacleService = new ArtistSpectacleServiceImpl(artistSpectacleRepo);
+        logger.info("Pornim Hibernate pentru generarea tabelelor...");
+        org.example.config.HibernateUtils.getSessionFactory();
+        logger.info("Hibernate a pornit și tabelele sunt gata!");
 
-        // Game service
-        IGameService gameService = new GameServiceImpl(
+        IChatServices gameService = new GameServiceImpl(
                 gameConfigRepo,
                 gameCellRepo,
                 gameSessionRepo,
                 gameMoveRepo,
-                userRepo,
-                chatServerImpl  // Pass chatServerImpl as IChatObserver
-        );
-
-        IServicesFacade servicesFacade = new ServicesFacadeImpl(
-                artistService,
-                artistSpectacleService,
-                buyerService,
-                chatServerImpl,
-                spectacleService,
-                ticketSaleService,
-                ticketService,
-                gameService
+                userRepo
         );
 
         int serverPort=defaultPort;
@@ -91,7 +60,7 @@ public class StartJsonServer {
 
         AbstractServer server = new ChatJsonConcurrentServer(
                 serverPort,
-                servicesFacade
+                gameService
         );
 
         try {

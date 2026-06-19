@@ -1,208 +1,214 @@
 package org.example.chatclientfx.gui;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.example.model.GameConfigurationCell;
+import org.example.model.GameSession;
+import org.example.model.LeaderboardEntry;
+import org.example.model.MoveResult;
 import org.example.model.User;
-import org.example.services.*;
+import org.example.services.ChatException;
+import org.example.services.IChatObserver;
+import org.example.services.IChatServices;
 
-import java.io.IOException;
-import javafx.application.Platform;
+import java.util.List;
 
 public class MainController implements IChatObserver {
 
-    private static final Logger logger = LogManager.getLogger(MainController.class);
-
-    private IServicesFacade servicesFacade;
+    private IChatServices server;
     private User currentUser;
-    private final DomainUiEventBus eventBus = new DomainUiEventBus();
 
-    @FXML private Label welcomeLabel;
-    @FXML private Button buttonArtisti;
-    @FXML private Button buttonSpectacole;
-    @FXML private Button buttonTickete;
-    @FXML private Button buttonCumparatori;
-    @FXML private Button buttonLogout;
+    // Starea jocului curent
+    private Long currentSessionId;
+    private int currentColumn; // Următoarea coloană care trebuie apăsată (0-4)
+    private Button[][] boardButtons = new Button[5][5];
 
-    public void setAllServices(IServicesFacade servicesFacade,
-                               User currentUser) {
-        this.servicesFacade = servicesFacade;
-        this.currentUser = currentUser;
+    @FXML private Label lblWelcome;
+    @FXML private Label lblStatus;
+    @FXML private Button btnStartGame;
+    @FXML private Button btnLogout;
+    @FXML private GridPane gameBoardGrid;
+    @FXML private TextArea txtLeaderboard;
 
-        welcomeLabel.setText("Bun venit, " + currentUser.getId() + "!");
+    public void setServerAndUser(IChatServices server, User user) {
+        this.server = server;
+        this.currentUser = user;
+        lblWelcome.setText("Alias: " + user.getId());
+
+        initializeBoard(); // Desenăm grid-ul 5x5
+        fetchInitialLeaderboard(); // Cerem clasamentul la logare
     }
 
-    @FXML
-    void handleArtisti(ActionEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/chatclientfx/resources/artisti-view.fxml"));
-            AnchorPane layout = loader.load();
+    // ---------------- UI & BOARD GENERATION ----------------
 
-            ArtistiController controller = loader.getController();
-            controller.setServices(servicesFacade, eventBus);
+    private void initializeBoard() {
+        gameBoardGrid.getChildren().clear();
+        for (int r = 0; r < 5; r++) {
+            for (int c = 0; c < 5; c++) {
+                Button btn = new Button("?");
+                btn.setPrefSize(60, 60);
+                btn.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+                btn.setDisable(true); // Oprite până dă Start
 
-            Stage stage = new Stage();
-            stage.setTitle("Gestiune Artisti");
-            stage.setScene(new Scene(layout, 800, 600));
-            controller.onStageReady(stage);
-            controller.loadData();
-            stage.show();
-        } catch (IOException e) {
-            logger.error("Eroare la deschiderea ferestrei Artisti", e);
-            Util.showWarning("UI error", "Nu pot deschide fereastra Artisti.");
-        }
-    }
+                final int row = r;
+                final int col = c;
+                btn.setOnAction(e -> handleCellClick(row, col));
 
-    @FXML
-    void handleSpectacole(ActionEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/chatclientfx/resources/spectacole-view.fxml"));
-            AnchorPane layout = loader.load();
-
-            SpectacoleController controller = loader.getController();
-            controller.setService(servicesFacade, eventBus);
-
-            Stage stage = new Stage();
-            stage.setTitle("Gestiune Spectacole");
-            stage.setScene(new Scene(layout, 900, 650));
-            controller.onStageReady(stage);
-            controller.loadData();
-            stage.show();
-        } catch (IOException e) {
-            logger.error("Eroare la deschiderea ferestrei Spectacole", e);
-            Util.showWarning("UI error", "Nu pot deschide fereastra Spectacole.");
-        }
-    }
-
-    @FXML
-    void handleTickete(ActionEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/chatclientfx/resources/tickete-view.fxml"));
-            AnchorPane layout = loader.load();
-
-            TicketeController controller = loader.getController();
-            controller.setServices(servicesFacade, eventBus);
-
-            Stage stage = new Stage();
-            stage.setTitle("Gestiune Tickete");
-            stage.setScene(new Scene(layout, 900, 650));
-            controller.onStageReady(stage);
-            controller.loadData();
-            stage.show();
-        } catch (Exception e) {
-            logger.error("Eroare la deschiderea ferestrei Tickete", e);
-            Util.showWarning("UI error", "Nu pot deschide fereastra Tickete. Cauza: " + getRootMessage(e));
-        }
-    }
-
-    @FXML
-    void handleCumparatori(ActionEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/chatclientfx/resources/buyers-view.fxml"));
-            AnchorPane layout = loader.load();
-
-            BuyersController controller = loader.getController();
-            controller.setServices(servicesFacade, eventBus);
-
-            Stage stage = new Stage();
-            stage.setTitle("Gestiune Cumparatori");
-            stage.setScene(new Scene(layout, 980, 650));
-            controller.onStageReady(stage);
-            controller.loadData();
-            stage.show();
-        } catch (Exception e) {
-            logger.error("Eroare la deschiderea ferestrei Cumparatori", e);
-            Util.showWarning("UI error", "Nu pot deschide fereastra Cumparatori. Cauza: " + getRootMessage(e));
-        }
-    }
-
-    @FXML
-    void handleLogout(ActionEvent event) {
-        logoutAndClose();
-        Stage stage = (Stage) buttonLogout.getScene().getWindow();
-        stage.close();
-    }
-
-    public void logoutAndClose() {
-        if (servicesFacade == null || currentUser == null) {
-            return;
-        }
-
-        try {
-            servicesFacade.logout(currentUser, this);
-        } catch (ChatException e) {
-            logger.warn("Logout failed", e);
-        }
-    }
-
-    @Override
-    public void messageReceived(Message message) throws ChatException {
-        logger.debug("Message received but no chat window is open: {}", message);
-    }
-
-    @Override
-    public void friendLoggedIn(User friend) throws ChatException {
-        logger.debug("Friend logged in notification: {}", friend);
-    }
-
-    @Override
-    public void friendLoggedOut(User friend) throws ChatException {
-        logger.debug("Friend logged out notification: {}", friend);
-    }
-
-    @Override
-    public void domainDataChanged(String entityType) throws ChatException {
-        logger.debug("Domain update notification: {}", entityType);
-        Platform.runLater(() -> {
-            String type = entityType == null ? "ALL" : entityType.toUpperCase();
-            if ("ARTISTS".equals(type)) {
-                eventBus.publish(DomainUiEventBus.EventType.ARTISTS_CHANGED);
-            } else if ("SPECTACLES".equals(type)) {
-                eventBus.publish(DomainUiEventBus.EventType.SPECTACLES_CHANGED);
-            } else if ("TICKETS".equals(type)) {
-                eventBus.publish(DomainUiEventBus.EventType.TICKETS_CHANGED);
-            } else if ("BUYERS".equals(type)) {
-                eventBus.publish(DomainUiEventBus.EventType.BUYERS_CHANGED);
-            } else if ("TICKET_SALES".equals(type)) {
-                eventBus.publish(DomainUiEventBus.EventType.TICKET_SALES_CHANGED);
-            } else if ("ARTIST_SPECTACLES".equals(type)) {
-                eventBus.publish(DomainUiEventBus.EventType.ARTIST_SPECTACLES_CHANGED);
-            } else if ("CUMPARATOR_CUMPARA_BILET".equals(type)) {
-                eventBus.publishMany(
-                        DomainUiEventBus.EventType.TICKET_SALES_CHANGED,
-                        DomainUiEventBus.EventType.SPECTACLES_CHANGED,
-                        DomainUiEventBus.EventType.BUYERS_CHANGED
-                );
-            } else {
-                eventBus.publishMany(
-                        DomainUiEventBus.EventType.ARTISTS_CHANGED,
-                        DomainUiEventBus.EventType.SPECTACLES_CHANGED,
-                        DomainUiEventBus.EventType.TICKETS_CHANGED,
-                        DomainUiEventBus.EventType.BUYERS_CHANGED,
-                        DomainUiEventBus.EventType.TICKET_SALES_CHANGED,
-                        DomainUiEventBus.EventType.ARTIST_SPECTACLES_CHANGED
-                );
+                boardButtons[r][c] = btn;
+                gameBoardGrid.add(btn, c, r); // GridPane.add(Node, colIndex, rowIndex)
             }
+        }
+    }
+
+    private void enableColumn(int colIndex) {
+        // Oprește toate butoanele de pe tabla
+        for (int r = 0; r < 5; r++) {
+            for (int c = 0; c < 5; c++) {
+                boardButtons[r][c].setDisable(true);
+            }
+        }
+        // Dacă coloana e validă, activează doar butoanele de pe acea coloană
+        if (colIndex >= 0 && colIndex < 5) {
+            for (int r = 0; r < 5; r++) {
+                boardButtons[r][colIndex].setDisable(false);
+            }
+        }
+    }
+
+    // ---------------- ACTIUNI JUCATOR ----------------
+
+    @FXML
+    void handleStartGame(ActionEvent event) {
+        try {
+            GameSession session = server.startGame(currentUser);
+            currentSessionId = session.getId();
+            currentColumn = 0; // Începem de la prima coloană (index 0)
+
+            // Resetăm culorile și textul tablei
+            for (int r = 0; r < 5; r++) {
+                for (int c = 0; c < 5; c++) {
+                    boardButtons[r][c].setText("?");
+                    boardButtons[r][c].setStyle("-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-size: 16px;");
+                }
+            }
+
+            lblStatus.setText("Joc început! Alege o căsuță pe coloana 1.");
+            lblStatus.setStyle("-fx-text-fill: #27ae60;"); // Verde
+            btnStartGame.setDisable(true);
+
+            enableColumn(currentColumn); // Lasă jucătorul să apese doar pe prima coloană
+
+        } catch (ChatException e) {
+            Util.showWarning("Eroare Joc", "Nu am putut porni jocul: " + e.getMessage());
+        }
+    }
+
+    private void handleCellClick(int row, int col) {
+        try {
+            // Trimitem mutarea la server
+            MoveResult result = server.choosePosition(currentUser, currentSessionId, row, col);
+
+            Button clickedBtn = boardButtons[row][col];
+
+            if (result.isGameOver()) {
+                if (result.isHitTrap()) {
+                    // JOC PIERDUT
+                    clickedBtn.setText("X");
+                    clickedBtn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 16px;"); // Rosu
+                    lblStatus.setText("Ai călcat pe o capcană! Ai pierdut. Puncte: " + result.getPuncteAcumulate());
+                    lblStatus.setStyle("-fx-text-fill: #c0392b;");
+                } else {
+                    // JOC CÂȘTIGAT (A ajuns la ultima coloană și nu e capcană)
+                    clickedBtn.setText("OK");
+                    clickedBtn.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-size: 16px;"); // Verde
+                    lblStatus.setText("Felicitări! Ai terminat tabla. Puncte finale: " + result.getPuncteAcumulate());
+                    lblStatus.setStyle("-fx-text-fill: #27ae60;");
+                }
+
+                enableColumn(-1); // Oprește toată tabla
+                btnStartGame.setDisable(false); // Permite un nou joc
+                btnStartGame.setText("Joacă din nou");
+
+                // Arătăm unde erau capcanele (Cerință barem)
+                revelTraps(result.getTraps());
+
+            } else {
+                // JOCUL CONTINUĂ (Mutare corectă)
+                clickedBtn.setText("OK");
+                clickedBtn.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-size: 16px;");
+                lblStatus.setText("Corect! Puncte: " + result.getPuncteAcumulate() + ". Alege de pe coloana " + (col + 2));
+
+                currentColumn++;
+                enableColumn(currentColumn); // Avansăm la coloana următoare
+            }
+
+        } catch (ChatException e) {
+            Util.showWarning("Eroare Mutare", e.getMessage());
+        }
+    }
+
+    private void revelTraps(List<GameConfigurationCell> traps) {
+        if (traps == null) return;
+        for (GameConfigurationCell trap : traps) {
+            Button btn = boardButtons[trap.getRow()][trap.getCol()];
+            // Nu suprascriem butonul pe care tocmai l-a apasat jucatorul
+            if (btn.getText().equals("?")) {
+                btn.setText("O");
+                btn.setStyle("-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-size: 16px;"); // Portocaliu pt capcane
+            }
+        }
+    }
+
+    // ---------------- LEADERBOARD / OBSERVER ----------------
+
+    private void fetchInitialLeaderboard() {
+        try {
+            List<LeaderboardEntry> initialBoard = server.getLeaderboard();
+            updateLeaderboardUI(initialBoard);
+        } catch (ChatException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Asta vine asincron de la Server (Push)
+    @Override
+    public void leaderboardUpdated(List<LeaderboardEntry> newLeaderboard) throws ChatException {
+        Platform.runLater(() -> {
+            updateLeaderboardUI(newLeaderboard);
         });
     }
 
-    private String getRootMessage(Throwable throwable) {
-        Throwable root = throwable;
-        while (root.getCause() != null && root.getCause() != root) {
-            root = root.getCause();
+    private void updateLeaderboardUI(List<LeaderboardEntry> leaderboard) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("%-10s | %-10s | %-10s\n", "ALIAS", "PUNCTE", "DURATĂ (s)"));
+        sb.append("---------------------------------------\n");
+
+        int place = 1;
+        for (LeaderboardEntry entry : leaderboard) {
+            sb.append(String.format("%d. %-8s | %-10d | %-10d\n", place, entry.getAlias(), entry.getPuncte(), entry.getDurata()));
+            place++;
         }
-        String message = root.getMessage();
-        if (message == null || message.isBlank()) {
-            return "mesaj indisponibil";
+        txtLeaderboard.setText(sb.toString());
+    }
+
+    // ---------------- LOGOUT ----------------
+
+    @FXML
+    void handleLogout(ActionEvent event) {
+        if (server != null && currentUser != null) {
+            try {
+                server.logout(currentUser, this);
+            } catch (ChatException e) {
+                e.printStackTrace();
+            }
         }
-        return message;
+        Stage stage = (Stage) btnLogout.getScene().getWindow();
+        stage.close();
     }
 }
-

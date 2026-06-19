@@ -1,0 +1,4 @@
+package org.example.jsonprotocol;
+public enum ResponseType {
+    OK, ERROR, GAME_STARTED_RESPONSE, CHOOSE_POSITION_RESPONSE, GET_LEADERBOARD_RESPONSE, LEADERBOARD_UPDATED
+}

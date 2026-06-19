@@ -1,5 +1,9 @@
 package org.example.services;
 
-public interface IChatObserver {
+import org.example.model.LeaderboardEntry;
+import java.util.List;
 
+public interface IChatObserver {
+    // Apelată doar când se modifică clasamentul (cineva a câștigat/pierdut)
+    void leaderboardUpdated(List<LeaderboardEntry> newLeaderboard) throws ChatException;
 }
